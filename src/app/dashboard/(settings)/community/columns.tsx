@@ -8,8 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import type { User } from '@/types';
 
-import { CommunityUnblockButton } from './CommunityUnblockButton';
 import { communityTableFeatures } from './features';
+import { CommunityUnblockButton } from './unblock-button';
 
 /** In this case, `createdAt` is not from the user but from block/follow, but
  * they're both Dates so it doesn't really matter where we pick it from. */

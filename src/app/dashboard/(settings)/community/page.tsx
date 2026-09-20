@@ -1,5 +1,8 @@
-import { columns, CommunityDataTable } from '@/components/layout';
+import { SettingsPageTitle } from '@/components/layout/settings';
 import { getBlockedUsers } from '@/queries/block';
+
+import { columns } from './columns';
+import { CommunityDataTable } from './data-table';
 
 const DashboardCommunityPage = async () => {
   const blockedUsers = await getBlockedUsers();
@@ -14,7 +17,7 @@ const DashboardCommunityPage = async () => {
 
   return (
     <>
-      <h1 className='mb-4 text-4xl font-bold tracking-tight'>Community</h1>
+      <SettingsPageTitle>Community</SettingsPageTitle>
       <CommunityDataTable columns={columns} data={formattedData} />
     </>
   );
