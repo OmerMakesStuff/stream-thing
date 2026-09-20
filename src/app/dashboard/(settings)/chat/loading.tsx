@@ -1,14 +1,16 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { SettingsCard, SettingsItemSkeleton } from '@/components/layout';
+import { SettingsSection } from '@/components/layout/settings';
+
+import { SettingsItemSkeleton } from '../settings-item';
 
 const DashboardChatLoading = () => (
   <>
-    <Skeleton className='mb-4 h-10 w-60' />
-    <SettingsCard>
+    <Skeleton className='mt-[calc(1lh-1em)] mb-4 h-em w-60 text-3xl' />
+    <SettingsSection>
       {[...Array(4).keys()].map(key => (
         <SettingsItemSkeleton key={key} withDescription />
       ))}
-    </SettingsCard>
+    </SettingsSection>
   </>
 );
 
