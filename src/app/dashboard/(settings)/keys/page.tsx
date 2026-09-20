@@ -1,12 +1,15 @@
 import {
-  ConnectionDialog,
-  DeleteConnectionDialog,
-  InputSettingsItem,
-  SettingsCard,
-  SettingsItem,
-} from '@/components/layout';
+  SettingsPageTitle,
+  SettingsRow,
+  SettingsSection,
+  SettingsSectionTitle,
+} from '@/components/layout/settings';
 import { getCurrentUser } from '@/queries/auth';
 import { getStreamByUserId } from '@/queries/stream';
+
+import { ConnectionDialog } from './connection-dialog';
+import { DeleteConnectionDialog } from './delete-connection-dialog';
+import { InputSettingsItem } from '../settings-item';
 
 const DashboardKeysPage = async () => {
   const currentUser = await getCurrentUser({
@@ -17,47 +20,49 @@ const DashboardKeysPage = async () => {
 
   return (
     <>
-      <h1 className='mb-4 text-4xl font-bold tracking-tight'>Keys</h1>
+      <SettingsPageTitle>Keys</SettingsPageTitle>
       {stream.ingressId ? (
         <>
-          <h2 className='mb-2 text-base font-semibold'>Connection details</h2>
-          <SettingsCard>
+          <SettingsSectionTitle>Connection details</SettingsSectionTitle>
+          <SettingsSection>
             <InputSettingsItem
               field='serverUrl'
-              label='Server URL'
+              title='Server URL'
               placeholder='Server URL'
               value={stream.serverUrl || ''}
               disabled
-              withCopyButton
+              canCopy
             />
             <InputSettingsItem
               field='streamKey'
-              label='Stream key'
+              title='Stream key'
               placeholder='Stream key'
               value={stream.streamKey || ''}
-              type='password'
               disabled
-              withCopyButton
               secret
+              canCopy
             />
-          </SettingsCard>
-          <h2 className='mt-4 mb-2 text-base font-semibold'>
-            Connection options
-          </h2>
-          <SettingsCard>
-            <SettingsItem
-              label='Reset connection'
+          </SettingsSection>
+
+          <SettingsSectionTitle>Connection options</SettingsSectionTitle>
+          <SettingsSection>
+            <SettingsRow
+              title='Reset connection'
+              titleId='reset-connection'
               description="Change your connection's protocol and reset your stream key."
+              descriptionId='reset-connection-description'
             >
               <ConnectionDialog isReset />
-            </SettingsItem>
-            <SettingsItem
-              label='Delete connection'
+            </SettingsRow>
+            <SettingsRow
+              title='Delete connection'
+              titleId='delete-connection'
               description='Delete your current connection, invalidating your stream key.'
+              descriptionId='delete-connection-description'
             >
               <DeleteConnectionDialog />
-            </SettingsItem>
-          </SettingsCard>
+            </SettingsRow>
+          </SettingsSection>
         </>
       ) : (
         <>
