@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  type FormEventHandler,
+  type SubmitEventHandler,
   useCallback,
   useState,
   useTransition,
@@ -20,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { FormField } from '@/components/ui/form';
+import { Field, FieldLabel } from '@/components/ui/field';
 import {
   Select,
   SelectContent,
@@ -35,10 +35,10 @@ import { createUserIngress } from '@/actions/ingress';
 
 export type ConnectionDialogProps = { isReset?: boolean };
 
-const ingressTypes = {
-  [`${IngressInput.RTMP_INPUT}`]: 'RTMP',
-  [`${IngressInput.WHIP_INPUT}`]: 'WHIP',
-};
+const ingressTypes = [
+  { label: 'RTMP', value: IngressInput.RTMP_INPUT },
+  { label: 'WHIP', value: IngressInput.WHIP_INPUT },
+] satisfies { label: string; value: IngressInput }[];
 
 export const ConnectionDialog = ({ isReset }: ConnectionDialogProps) => {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -47,7 +47,7 @@ export const ConnectionDialog = ({ isReset }: ConnectionDialogProps) => {
   );
   const [isPending, startTransition] = useTransition();
 
-  const handleSubmit = useCallback<FormEventHandler<HTMLFormElement>>(
+  const handleSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     e => {
       e.preventDefault();
       startTransition(async () => {
@@ -88,29 +88,30 @@ export const ConnectionDialog = ({ isReset }: ConnectionDialogProps) => {
               {isReset ? 'Reset connection' : 'Generate connection'}
             </DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className='flex flex-col gap-2'>
-            <FormField id='select-ingressType' label='Connection protocol'>
+          <form onSubmit={handleSubmit} className='flex w-full flex-col gap-2'>
+            <Field>
+              <FieldLabel>Connection protocol</FieldLabel>
               <Select
                 items={ingressTypes}
-                value={`${ingressType}`}
+                value={ingressType}
                 onValueChange={value => setIngressType(Number(value))}
                 disabled={isPending}
               >
-                <SelectTrigger id='select-ingressType'>
+                <SelectTrigger>
                   <SelectValue placeholder='Protocol' />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value={`${IngressInput.RTMP_INPUT}`}>
-                      RTMP
-                    </SelectItem>
-                    <SelectItem value={`${IngressInput.WHIP_INPUT}`}>
-                      WHIP
-                    </SelectItem>
+                    {ingressTypes.map(({ label, value }) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>
-            </FormField>
+            </Field>
+
             {isReset && (
               <Alert variant='destructive'>
                 <AlertTriangleIcon />
