@@ -1,6 +1,8 @@
 import type { PropsWithChildren } from 'react';
 
-import { DashboardSidebar, Header } from '@/components/layout';
+import { Header } from '@/components/layout/header';
+
+import { DashboardSidebar } from './sidebar';
 
 const DashboardLayout = ({ children }: PropsWithChildren) => (
   <>
