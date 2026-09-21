@@ -69,3 +69,27 @@ export const getUserByUsername = async <T extends GetUserOptions>(
 
 export const updateUserById = async (id: string, data: Partial<User>) =>
   await db.user.update({ where: { id }, data });
+
+type ClerkUserData = { id: string; imageUrl: string; username: string };
+
+export const upsertUserFromClerk = async ({
+  id,
+  imageUrl,
+  username,
+}: ClerkUserData) =>
+  await db.user.upsert({
+    where: { externalUserId: id },
+    create: {
+      externalUserId: id,
+      imageUrl,
+      username,
+      stream: { create: { title: `${username}'s stream` } },
+    },
+    update: {
+      imageUrl,
+      username,
+      stream: {
+        upsert: { create: { title: `${username}'s stream` }, update: {} },
+      },
+    },
+  });
