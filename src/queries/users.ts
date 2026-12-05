@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import type { Prisma } from '@/generated/prisma/client';
 import type { User, UserFollowerCount, UserStream } from '@/types';
 
 export type GetUserOptions = {
@@ -13,14 +14,14 @@ export type GetUserResult<T extends GetUserOptions> =
     ? User & UserFollowerCount & GetUserResultStream<T>
     : (User & UserFollowerCount & GetUserResultStream<T>) | null;
 
-export const getUserById = async <T extends GetUserOptions>(
-  id: string,
-  options?: T
-): Promise<GetUserResult<T>> => {
-  const user = await db.user.findUnique({
-    where: { id },
+const findUser = (
+  where: Prisma.UserWhereUniqueInput,
+  includeStream?: boolean
+) =>
+  db.user.findUnique({
+    where,
     include: {
-      stream: !!options?.includeStream && {
+      stream: !!includeStream && {
         select: {
           id: true,
           isChatDelayed: true,
@@ -35,6 +36,12 @@ export const getUserById = async <T extends GetUserOptions>(
       _count: { select: { followedBy: true } },
     },
   });
+
+export const getUserById = async <T extends GetUserOptions>(
+  id: string,
+  options?: T
+): Promise<GetUserResult<T>> => {
+  const user = await findUser({ id }, options?.includeStream);
   if (!user && options?.throwIfNotFound)
     throw new Error(`User with ID '${id}' not found.`);
   return user as GetUserResult<T>;
@@ -44,24 +51,7 @@ export const getUserByUsername = async <T extends GetUserOptions>(
   username: string,
   options?: T
 ): Promise<GetUserResult<T>> => {
-  const user = await db.user.findUnique({
-    where: { username },
-    include: {
-      stream: !!options?.includeStream && {
-        select: {
-          id: true,
-          isChatDelayed: true,
-          isChatDisabledOffline: true,
-          isChatEnabled: true,
-          isChatFollowersOnly: true,
-          isLive: true,
-          thumbnailUrl: true,
-          title: true,
-        },
-      },
-      _count: { select: { followedBy: true } },
-    },
-  });
+  const user = await findUser({ username }, options?.includeStream);
   if (!user && options?.throwIfNotFound)
     throw new Error(`User with username '${username}' not found.`);
   return user as GetUserResult<T>;
