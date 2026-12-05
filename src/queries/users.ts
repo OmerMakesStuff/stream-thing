@@ -47,6 +47,16 @@ export const getUserById = async <T extends GetUserOptions>(
   return user as GetUserResult<T>;
 };
 
+export const getUserByExternalId = async <T extends GetUserOptions>(
+  externalUserId: string,
+  options?: T
+): Promise<GetUserResult<T>> => {
+  const user = await findUser({ externalUserId }, options?.includeStream);
+  if (!user && options?.throwIfNotFound)
+    throw new Error(`User with external ID '${externalUserId}' not found.`);
+  return user as GetUserResult<T>;
+};
+
 export const getUserByUsername = async <T extends GetUserOptions>(
   username: string,
   options?: T

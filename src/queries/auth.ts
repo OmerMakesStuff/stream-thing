@@ -1,8 +1,7 @@
 import { currentUser } from '@clerk/nextjs/server';
 
-import { db } from '@/lib/db';
-
 import {
+  getUserByExternalId,
   type GetUserOptions,
   type GetUserResult,
   upsertUserFromClerk,
@@ -17,27 +16,7 @@ export const getCurrentUser = async <T extends GetUserOptions>(
     return null as GetUserResult<T>;
   }
 
-  const findDbUser = () =>
-    db.user.findUnique({
-      where: { externalUserId: clerkUser.id },
-      include: {
-        stream: {
-          select: {
-            id: true,
-            isChatDelayed: true,
-            isChatDisabledOffline: true,
-            isChatEnabled: true,
-            isChatFollowersOnly: true,
-            isLive: true,
-            thumbnailUrl: true,
-            title: true,
-          },
-        },
-        _count: { select: { followedBy: true } },
-      },
-    });
-
-  let dbUser = await findDbUser();
+  let dbUser = await getUserByExternalId(clerkUser.id, { includeStream: true });
 
   if (!dbUser || !dbUser.stream) {
     await upsertUserFromClerk({
@@ -46,7 +25,7 @@ export const getCurrentUser = async <T extends GetUserOptions>(
       username: clerkUser.username,
     });
 
-    dbUser = await findDbUser();
+    dbUser = await getUserByExternalId(clerkUser.id, { includeStream: true });
   }
 
   if (!dbUser) {
