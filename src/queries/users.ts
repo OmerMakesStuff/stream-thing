@@ -78,7 +78,7 @@ export const upsertUserFromClerk = async ({
   username,
 }: ClerkUserData) =>
   await db.$transaction(async tx => {
-    // Keep relations out of this upsert so Postgres handles concurrent requests.
+    // Keep relations out of this upsert to handle concurrent requests
     const user = await tx.user.upsert({
       where: { externalUserId: id },
       create: { externalUserId: id, imageUrl, username },
@@ -86,10 +86,7 @@ export const upsertUserFromClerk = async ({
     });
 
     await tx.stream.createMany({
-      data: {
-        userId: user.id,
-        title: `${username}'s stream`,
-      },
+      data: { userId: user.id, title: `${username}'s stream` },
       skipDuplicates: true,
     });
 
