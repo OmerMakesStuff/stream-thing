@@ -44,3 +44,9 @@ A branch name must be in the format `<type>/<description>` where `<type>` is the
 - PR body must include a short description of the change, or the problem and how it was fixed. You can add a short list of the changes made.
 - UI changes need before/after images, motion or timing needs a short video. Attach them directly in the PR, don't commit them to the repo or upload them elsewhere.
 - End the description with a note including the model name and harness (Codex, Claude Code, etc. NOT T3 Code) that did the work.
+
+## Using keys and secrets
+
+**NEVER** read any API keys or other secrets directly from `.env` if it's present, or from other sources, in order to use them with their respective APIs directly without explicit authorization.
+
+If you'd like to use any APIs directly in order to solve an issue which can't be solved through other means (or not easily), you must say exactly what you're going to do, ask for authorization, and provide a **secure way** for the developer to provide secrets manually (such as `request_secret` in T3 Code). If such a secure method is not available to you, you may instead give instructions for the developer to perform the actions themselves.
