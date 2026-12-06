@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { verifyWebhook } from '@clerk/nextjs/webhooks';
 
+import { getUserByExternalId, upsertUserFromClerk } from '@/queries/users';
 import { db } from '@/lib/db';
 import { resetIngresses } from '@/lib/ingress';
 
@@ -26,13 +27,10 @@ export const POST = async (req: NextRequest) => {
       if (!evt.data.username)
         return new Response('A username is required', { status: 400 });
 
-      await db.user.create({
-        data: {
-          externalUserId: evt.data.id,
-          username: evt.data.username,
-          imageUrl: evt.data.image_url,
-          stream: { create: { title: `${evt.data.username}'s stream` } },
-        },
+      await upsertUserFromClerk({
+        id: evt.data.id,
+        imageUrl: evt.data.image_url,
+        username: evt.data.username,
       });
       break;
     }
@@ -41,21 +39,25 @@ export const POST = async (req: NextRequest) => {
       if (!evt.data.username)
         return new Response('A username is required', { status: 400 });
 
-      await db.user.update({
-        where: { externalUserId: evt.data.id },
-        data: {
-          username: evt.data.username,
-          imageUrl: evt.data.image_url,
-        },
+      await upsertUserFromClerk({
+        id: evt.data.id,
+        imageUrl: evt.data.image_url,
+        username: evt.data.username,
       });
       break;
     }
 
     case 'user.deleted': {
-      const deletedUser = await db.user.delete({
+      if (!evt.data.id)
+        return new Response('A user ID is required', { status: 400 });
+
+      const user = await getUserByExternalId(evt.data.id);
+      // Keep user ID available if LiveKit cleanup fails and Clerk retries
+      if (user) await resetIngresses(user.id);
+
+      await db.user.deleteMany({
         where: { externalUserId: evt.data.id },
       });
-      if (deletedUser) await resetIngresses(deletedUser.id);
       break;
     }
   }
